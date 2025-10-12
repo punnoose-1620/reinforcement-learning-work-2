@@ -3,6 +3,7 @@ import time
 import torch
 import random
 import argparse
+from viz import *
 import numpy as np
 from tqdm import trange
 import gymnasium as gym
@@ -18,7 +19,7 @@ def parse_args():
         argparse.Namespace: Parsed arguments including options for training, evaluation, environment settings,
                             hyperparameters, and reproducibility.
     """
-    parser = argparse.ArgumentParser("DQN LunarLander")
+    parser = argparse.ArgumentParser("DQN CartPole")
     parser.add_argument("--train", action="store_true", help="Train a DQN agent")
     parser.add_argument("--eval", action="store_true", help="Evaluate a saved agent")
     parser.add_argument("--env", type=str, default="CartPole-v1", help="Gym env name")
@@ -119,26 +120,23 @@ def train(args):
     print("Training finished. Saved model to", args.save_path, "and logs/rewards.png")
 
 def evaluate(args):
-    render_mode = "human" if args.render else None
-    env, state_dim, action_dim = build_env(args.env, seed=args.seed, render_mode=render_mode)
+    env, state_dim, action_dim = make_env_for_record(args.env, seed=args.seed)
     device = 'cuda' if torch.cuda.is_available() else 'cpu'
     agent = DQNAgent(state_dim, action_dim, device=device)
     if not os.path.exists(args.save_path):
         raise FileNotFoundError("Model file not found: " + args.save_path)
     agent.load(args.save_path)
-    episodes = 10 if args.episodes is None else args.episodes
+    episodes = args.episodes if hasattr(args, 'episodes') else 10
     total_rewards = []
     for ep in range(episodes):
-        state, _ = env.reset()
-        ep_reward = 0.0
-        done = False
-        truncated = False
-        while not (done or truncated):
-            action = agent.select_action(state, epsilon=0.0)  # greedy
-            state, reward, done, truncated, _ = env.step(action)
-            ep_reward += reward
+        frames, ep_reward, steps = record_episode_frames(env, agent, max_steps=args.max_steps)
         total_rewards.append(ep_reward)
-        print(f"Eval Ep {ep+1} | Reward {ep_reward:.2f}")
+        print(f"Eval Ep {ep+1} | Reward {ep_reward:.2f} | Steps {steps} | Frames {len(frames)}")
+        # Save GIF for the first evaluation episode (or every ep if you want)
+        if len(frames) > 0:
+            gif_path = f"logs/eval_ep{ep+1}.gif"
+            save_gif(frames, gif_path, fps=20)
+            print("Saved GIF:", gif_path)
     env.close()
     print("Avg reward:", sum(total_rewards)/len(total_rewards))
 
