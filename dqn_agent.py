@@ -6,7 +6,7 @@ import torch.optim as optim
 import torch.nn.functional as F
 
 class QNetwork(torch.nn.Module):
-    def __init__(self, state_dim, action_dim, hidden=[128,128]):
+    def __init__(self, state_dim, action_dim, hidden=[256,256]):
         super().__init__()
         self.fc1 = nn.Linear(state_dim, hidden[0])
         self.fc2 = nn.Linear(hidden[0], hidden[1])

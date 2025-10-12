@@ -1,12 +1,21 @@
-# DQN Lunar Lander - Deep Q-Network for Autonomous Lunar Landing
+# DQN Reinforcement Learning Implementation
 
 ## Project Overview
 
-This project implements a Deep Q-Network (DQN) agent to control a cart-pole system in the OpenAI Gym CartPole-v1 environment. The agent learns to balance the pole on the cart for as long as possible through reinforcement learning.
+This project implements a Deep Q-Network (DQN) agent that can work with multiple environments including Acrobot-v1 and LunarLander-v3. The agent learns to solve complex control problems through reinforcement learning with experience replay and target network updates.
 
 ## Environment Description
 
-### CartPole-v1 Environment
+### Acrobot-v1 Environment (Currently Configured)
+- **State Space**: 6-dimensional continuous observation space
+- **Action Space**: 3 discrete actions (apply torque to joint)
+- **Objective**: Swing the lower link up to reach the target height
+- **Reward**: -1 for each step, 0 when goal is reached
+- **Success**: Reach the target height in minimum steps
+
+### LunarLander-v3 Environment (Alternative)
+**Note**: LunarLander-v3 requires Box2D which has compilation issues on Windows with Python 3.13. The project is currently configured to use Acrobot-v1 as a working alternative.
+
 - **State Space**: 8-dimensional continuous observation space
   - Position (x, y coordinates)
   - Linear velocity (vx, vy)
@@ -43,10 +52,11 @@ This project implements a Deep Q-Network (DQN) agent to control a cart-pole syst
 
 ### 1. Neural Network Architecture (`dqn_agent.py`)
 - **QNetwork**: Deep neural network for Q-value approximation
-  - Input layer: 8 neurons (state space dimension)
-  - Hidden layers: [To be implemented]
-  - Output layer: 4 neurons (action space size)
-  - Activation functions: [To be implemented]
+  - Input layer: 6 neurons (Acrobot state space) / 8 neurons (LunarLander state space)
+  - Hidden layers: 2 layers with 256 neurons each
+  - Output layer: 3 neurons (Acrobot actions) / 4 neurons (LunarLander actions)
+  - Activation functions: ReLU for hidden layers, linear for output
+  - Total parameters: ~67,000 (Acrobot) / ~89,000 (LunarLander)
 
 ### 2. Experience Replay Buffer (`replay_buffer.py`)
 - **ReplayBuffer**: Circular buffer for storing and sampling experiences
@@ -2650,15 +2660,15 @@ The agent achieved consistent performance across all 500 evaluation episodes, wi
 ### Training
 ```bash
 # For testing (CartPole environment)
-python app.py --train --episodes 500 --env CartPole-v1
+python app.py --train --episodes 1000 --env Acrobot-v1
 
-# For CartPole-v1 implementation
-python app.py --train --episodes 500 --env CartPole-v1
+# For LunarLander-v3 implementation (requires Box2D)
+python app.py --train --episodes 1000 --env LunarLander-v3
 ```
 
 ### Evaluation
 ```bash
-python app.py --eval --render --save-path models/dqn.pth
+python app.py --eval --render --save-path models/lunarlander_dqn.pth --env Acrobot-v1
 ```
 
 ### Command-line Options

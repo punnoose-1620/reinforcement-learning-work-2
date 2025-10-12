@@ -19,18 +19,18 @@ def parse_args():
         argparse.Namespace: Parsed arguments including options for training, evaluation, environment settings,
                             hyperparameters, and reproducibility.
     """
-    parser = argparse.ArgumentParser("DQN CartPole")
+    parser = argparse.ArgumentParser("DQN LunarLander")
     parser.add_argument("--train", action="store_true", help="Train a DQN agent")
     parser.add_argument("--eval", action="store_true", help="Evaluate a saved agent")
-    parser.add_argument("--env", type=str, default="CartPole-v1", help="Gym env name")
-    parser.add_argument("--episodes", type=int, default=500, help="Number of training episodes")
+    parser.add_argument("--env", type=str, default="Acrobot-v1", help="Gym env name")
+    parser.add_argument("--episodes", type=int, default=1000, help="Number of training episodes")
     parser.add_argument("--max-steps", type=int, default=1000, help="Max steps per episode")
     parser.add_argument("--batch-size", type=int, default=64, help="Replay batch size")
     parser.add_argument("--gamma", type=float, default=0.99)
     parser.add_argument("--lr", type=float, default=5e-4)
     parser.add_argument("--buffer-size", type=int, default=100000)
     parser.add_argument("--target-update", type=int, default=1000, help="Target net hard update (steps)")
-    parser.add_argument("--save-path", type=str, default="models/dqn.pth")
+    parser.add_argument("--save-path", type=str, default="models/lunarlander_dqn.pth")
     parser.add_argument("--render", action="store_true", help="Render during evaluation")
     parser.add_argument("--seed", type=int, default=42)
     return parser.parse_args()
@@ -80,7 +80,7 @@ def train(args):
     rewards_history = []
     epsilon_start = 1.0
     epsilon_final = 0.05
-    epsilon_decay = 200000  # steps
+    epsilon_decay = 500000  # steps
 
     total_steps = 0
     for ep in range(1, args.episodes + 1):
@@ -134,7 +134,7 @@ def evaluate(args):
         print(f"Eval Ep {ep+1} | Reward {ep_reward:.2f} | Steps {steps} | Frames {len(frames)}")
         # Save GIF for the first evaluation episode (or every ep if you want)
         if len(frames) > 0:
-            gif_path = f"logs/eval_ep{ep+1}.gif"
+            gif_path = f"logs/lunarlander_eval_ep{ep+1}.gif"
             save_gif(frames, gif_path, fps=20)
             print("Saved GIF:", gif_path)
     env.close()
