@@ -22,7 +22,7 @@ def parse_args():
     parser = argparse.ArgumentParser("DQN LunarLander")
     parser.add_argument("--train", action="store_true", help="Train a DQN agent")
     parser.add_argument("--eval", action="store_true", help="Evaluate a saved agent")
-    parser.add_argument("--env", type=str, default="Acrobot-v1", help="Gym env name")
+    parser.add_argument("--env", type=str, default="LunarLander-v3", help="Gym env name")
     parser.add_argument("--episodes", type=int, default=1000, help="Number of training episodes")
     parser.add_argument("--max-steps", type=int, default=1000, help="Max steps per episode")
     parser.add_argument("--batch-size", type=int, default=64, help="Replay batch size")
@@ -91,7 +91,7 @@ def train(args):
             action = agent.select_action(state, epsilon)
             next_state, reward, done, truncated, _ = env.step(action)
             # optional reward shaping: small penalty per step to encourage fuel saving (optional)
-            # reward -= 0.001 * (abs(action) > 0)  # not used by default
+            reward -= 0.001 * (abs(action) > 0)  # not used by default
             agent.store_transition(state, action, reward, next_state, float(done or truncated))
             loss = agent.optimize_model()
             state = next_state
